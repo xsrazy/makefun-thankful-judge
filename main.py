@@ -70,7 +70,6 @@ def main():
         os.fsync(handle.fileno())
     os.replace(tmp_path, path)
     os.chmod(path, 0o644)
-    os.chmod(output_dir, 0o755)
     return 0
 
 
