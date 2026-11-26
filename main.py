@@ -60,8 +60,15 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     text = validate(ENTRY)
     path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as handle:
+    # Write atomically: a crash mid-write must never leave entry.txt
+    # half written, so write to a temp file in the same directory and
+    # move it into place with os.replace.
+    tmp_path = os.path.join(output_dir, ".entry.txt.tmp")
+    with open(tmp_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp_path, path)
     os.chmod(path, 0o644)
     os.chmod(output_dir, 0o755)
     return 0
